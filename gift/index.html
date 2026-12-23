@@ -150,7 +150,7 @@ function show(st, my, pk, out) {
   let h = "";
   if (get) h += `<div class="card"><p>내가 받을 선물</p><p class="big">${esc(P[get.g]?.name)} 님의 선물</p>${(P[get.g]?.clues || []).map(c => `<div class="tag${liked.includes(c) ? " hit" : ""}">${esc(c)}</div>`).join("")}${get.h ? "" : `<p class="j" style="font-size:21px;margin-top:14px">산타가 골라 준 깜짝 선물이에요!</p>`}</div>`;
   if (give) h += `<div class="card g"><p>내 선물을 받을 사람</p><p class="big">${esc(P[give.r]?.name)} 님</p><p>직접 전해 주세요!</p></div>`;
-  const hit = st.h?.[me];
+  const hit = st.phase === "rank" ? undefined : st.h?.[me];
   if (!get && hit !== undefined) h += `<div class="card"><p>나에게 올 선물은</p><p class="big">${hit ? `취향 ${hit}개 일치!` : "산타의 깜짝 선물!"}</p><p>누구 선물인지는 곧 공개돼요</p></div>`;
   if (!get || !give) h += `<div class="wait">${box}<h2 class="lead" style="margin-top:14px">두구두구두구…<br>화면을 봐 주세요!</h2></div>`;
   m.innerHTML = h;
