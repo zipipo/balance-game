@@ -95,9 +95,16 @@ const fresh = () => ({ state: { phase: "join", gid: Date.now().toString(36), n: 
 online(v => { ok = v; if (d) bar(); else S.innerHTML = v ? "" : `<h1>연결 중…</h1>`; });
 watch(x => {
   d = x; if (!d.state) return write(fresh());
-  st = d.state; P = list(d.players); if (st.n) $("#n").value = st.n; render();
+  st = d.state; P = list(d.players); if (st.n) $("#n").value = st.n; render(); late();
 });
-async function write(o) { if (busy) return; busy = true; try { await update(o); } catch { ask("저장이 안 됐어요. 노트북 인터넷 연결을 확인하고 다시 눌러 주세요."); } busy = false; if (d) bar(); }
+// 공개 버튼과 동시에 입력한 사람의 특징도 벽에 끼워 넣기
+function late() {
+  if (st.phase !== "pick" || busy) return;
+  const o = owners(), has = new Set(Object.values(o)), miss = P.filter(p => !has.has(p.id)); if (!miss.length) return;
+  let n = Object.keys(o).length; const add = miss.flatMap(p => p.clues.map(t => ({ id: "c" + n++, t, o: p.id })));
+  write({ "state/clues": shuffle([...st.clues, ...add.map(({ id, t }) => ({ id, t }))]), "state/o": enc([...Object.entries(o), ...add.map(x => [x.id, x.o])]) });
+}
+async function write(o) { if (busy) return; busy = true; try { await update(o); } catch { ask("저장이 안 됐어요. 노트북 인터넷 연결을 확인하고 다시 눌러 주세요."); } busy = false; if (d) { bar(); late(); } }
 function ask(t, fn) { const g = $("#dlg"); g.querySelector("p").textContent = t; g.querySelector(".x").hidden = !fn; g.querySelector(".x").onclick = () => g.close(); g.querySelector(".y").onclick = () => { g.close(); fn?.(); }; if (!g.open) g.showModal(); }
 
 top($("#lt"), 300, () => Math.min(innerHeight, innerWidth * .5625) / 720);

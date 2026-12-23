@@ -76,7 +76,7 @@ function render() {
   else if (!my) v = "late";
   else if (st.phase === "pick") v = pk && !repick ? "picked" : "pick";
   else v = "show";
-  const k = v + (st.gid || "") + (v === "show" ? JSON.stringify(out.filter(o => o.g === me || o.r === me)) + st.phase : "") + (v === "joined" || v === "picked" ? JSON.stringify(my) : "");
+  const k = v + (st.gid || "") + (v === "show" ? JSON.stringify(out.filter(o => o.g === me || o.r === me)) + st.phase : "") + (v === "joined" || v === "picked" ? JSON.stringify(my) : "") + (v === "pick" ? (st.clues || []).length : "");
   if (k === key) return; key = k; scrollTo(0, 0);
   if (v !== "pick" && v !== "picked") { repick = false; picked = []; }
   ({ form, joined, late, pick, picked: done, show })[v](st, my, pk, out);
