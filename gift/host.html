@@ -85,7 +85,7 @@ dialog button.y{background:var(--red);color:#fff}
 <canvas id="snow" aria-hidden="true"></canvas>
 <svg id="lt" aria-hidden="true"></svg>
 <div id="s"></div>
-<div id="ctl"><span id="info"></span><select id="n" aria-label="고를 개수"></select><button id="back">입력으로 돌아가기</button><button id="snd">소리 켜짐</button><button id="reset">새 게임</button><button id="next"></button></div>
+<div id="ctl"><span id="info"></span><button id="back">입력으로 돌아가기</button><button id="snd">소리 켜짐</button><button id="reset">새 게임</button><button id="next"></button></div>
 <dialog id="dlg"><p></p><div><button class="x">취소</button><button class="y">확인</button></div></dialog>
 <script src="qrcode.js"></script>
 <script type="module">
@@ -96,13 +96,13 @@ const $ = q => document.querySelector(q), S = $("#s"), next = $("#next");
 const enc = o => btoa(encodeURIComponent(JSON.stringify(o))), dec = s => JSON.parse(decodeURIComponent(atob(s)));
 const join = new URL("./", location.href); if (DEMO) join.search = location.search; else { const r = new URLSearchParams(location.search).get("room"); if (r) join.search = "?room=" + r; }
 let d = null, st = null, P = [], key = "", seen = new Set(), rolling = false, ok = false, busy = false;
-$("#n").innerHTML = [3, 4, 5, 6, 7].map(n => `<option value="${n}"${n === 5 ? " selected" : ""}>특징 ${n}개씩 고르기</option>`).join("");
-const fresh = () => ({ state: { phase: "join", gid: Date.now().toString(36), n: +$("#n").value }, players: null, picks: null });
+const PICK = 6; // 한 사람이 고르는 특징 수
+const fresh = () => ({ state: { phase: "join", gid: Date.now().toString(36), n: PICK }, players: null, picks: null });
 
 online(v => { ok = v; if (d) bar(); else S.innerHTML = v ? "" : `<h1>연결 중…</h1>`; });
 watch(x => {
   d = x; if (!d.state) return write(fresh());
-  st = d.state; P = list(d.players); if (st.n) $("#n").value = st.n; render(); late();
+  st = d.state; P = list(d.players); render(); late();
 });
 // 공개 버튼과 동시에 입력한 사람의 특징도 벽에 끼워 넣기
 function late() {
@@ -172,7 +172,7 @@ function render() {
     if (key !== "pick" + st.gid + c.length + c[0]?.id) {
       key = "pick" + st.gid + c.length + c[0]?.id;
       const cols = c.length <= 12 ? 4 : c.length <= 24 ? 5 : c.length <= 42 ? 6 : 7, rows = Math.ceil(c.length / cols);
-      S.innerHTML = `<div class="wall"><h1>폰에서 마음에 드는 특징을 골라 주세요</h1><div class="tags" style="grid-template-columns:repeat(${cols},minmax(0,1fr));font-size:calc(var(--u)*${rows > 6 ? 2.7 : rows > 5 ? 3 : rows > 4 ? 3.5 : 4.2})">${c.map((x, i) => `<div class="t" data-c="${esc(x.id)}" style="animation-delay:${i * .05}s">${esc(x.t)}</div>`).join("")}</div><div class="who"></div></div>`;
+      S.innerHTML = `<div class="wall"><h1>폰에서 마음에 드는 특징을 ${Math.min(PICK, c.length - 3)}개 골라 주세요</h1><div class="tags" style="grid-template-columns:repeat(${cols},minmax(0,1fr));font-size:calc(var(--u)*${rows > 6 ? 2.7 : rows > 5 ? 3 : rows > 4 ? 3.5 : 4.2})">${c.map((x, i) => `<div class="t" data-c="${esc(x.id)}" style="animation-delay:${i * .05}s">${esc(x.t)}</div>`).join("")}</div><div class="who"></div></div>`;
     }
     S.querySelectorAll("[data-c]").forEach(e => { const n = cnt[e.dataset.c]; let b = e.querySelector("i"); if (!n) return b?.remove(); if (!b) e.append(b = document.createElement("i")); b.textContent = "♥ " + n; });
     S.querySelector(".who").innerHTML = P.map(p => `<span class="${pk[p.id] ? "ok" : ""}">${esc(p.name)}</span>`).join("");
@@ -206,7 +206,7 @@ function render() {
 }
 function bar() {
   const ph = st?.phase, np = P.filter(p => d.picks?.[p.id]).length;
-  $("#n").hidden = ph !== "join"; $("#back").hidden = ph !== "pick";
+  $("#back").hidden = ph !== "pick";
   $("#info").textContent = !ok ? "인터넷 연결 중…" : ph === "join" ? `${P.length}명 입장` : ph === "pick" ? `${np} / ${P.length}명 완료` : ph === "blind" ? "누구인지는 아직 비밀!" : ph === "reveal" ? `${st.i + 1} / ${plan().length}번째 선물` : "모두 매칭 완료!";
   next.hidden = ph === "end"; next.disabled = rolling || (ph === "join" && P.length < 2);
   next.textContent = ph === "join" ? (P.length < 2 ? "2명부터 시작할 수 있어요" : "특징 공개하기") : ph === "pick" ? "매칭하기" : ph === "blind" ? "한 명씩 공개하기" : st?.open ? (st.i + 1 >= plan().length ? "전체 결과 보기" : "다음 선물") : "두구두구 공개!";
@@ -214,14 +214,13 @@ function bar() {
 S.onclick = e => {
   const o = e.target.closest(".orn"); if (o) return ask(`${name(o.dataset.id)} 님을 참가자에서 뺄까요?`, () => write({ ["players/" + o.dataset.id]: null }));
 };
-$("#n").onchange = e => write({ "state/n": +e.target.value });
 $("#back").onclick = () => ask("특징 입력 단계로 돌아갈까요? 지금까지 고른 것은 지워져요.", () => write({ "state/phase": "join", "state/clues": null, "state/o": null, picks: null }));
 $("#reset").onclick = () => ask("새 게임을 시작할까요? 입력한 내용이 모두 지워져요.", () => { write(fresh()); });
 next.onclick = () => {
   if (rolling || busy) return; next.blur();
   if (st.phase === "join") {
     const c = shuffle(P.flatMap(p => p.clues.map(t => ({ t, o: p.id })))).map((x, i) => ({ ...x, id: "c" + i }));
-    write({ "state/phase": "pick", "state/clues": c.map(({ id, t }) => ({ id, t })), "state/o": enc(c.map(x => [x.id, x.o])), picks: null });
+    write({ "state/phase": "pick", "state/n": PICK, "state/clues": c.map(({ id, t }) => ({ id, t })), "state/o": enc(c.map(x => [x.id, x.o])), picks: null });
   } else if (st.phase === "pick") {
     const left = P.filter(p => !d.picks?.[p.id]).map(p => p.name);
     const run = () => { const o = owners(); const pk = Object.fromEntries(P.map(p => [p.id, d.picks?.[p.id]?.list || []])); const m = match(P, st.clues.map(c => ({ ...c, o: o[c.id] })), pk); write({ "state/k": enc(m), "state/h": Object.fromEntries(m.map(x => [x.r, x.h])), "state/i": 0, "state/open": false, "state/out": null, "state/phase": "blind" }); };

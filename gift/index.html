@@ -119,19 +119,19 @@ function late() {
 }
 function pick(st, my, pk) {
   if (pk && !picked.length) picked = pk.slice();
-  const clues = st.clues || [], max = Math.min(st.n || 5, Math.max(1, clues.length - 3));
-  sub.textContent = `마음에 드는 특징을 ${max}개까지 골라요`;
+  const clues = st.clues || [], max = Math.min(6, Math.max(1, clues.filter(c => !my.clues.includes(c.t)).length));
+  sub.textContent = `마음에 드는 특징을 ${max}개 골라요`;
   m.innerHTML = `<div id="pool">${clues.map(c => my.clues.includes(c.t) ? `<button class="mine" disabled>${esc(c.t)} (내 선물)</button>` : `<button data-id="${esc(c.id)}" aria-pressed="false">${esc(c.t)}</button>`).join("")}</div><div class="bar"><p class="err" role="alert" style="min-height:0;margin:0;text-align:center"></p><button class="go"></button></div>`;
   const go = $(".go"), paint = () => {
     m.querySelectorAll("[data-id]").forEach(b => { const on = picked.includes(b.dataset.id); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-    go.disabled = !picked.length; go.textContent = `${picked.length} / ${max} 골랐어요. 보내기`;
+    go.disabled = picked.length < max; go.textContent = picked.length < max ? `${picked.length} / ${max} 골랐어요` : "다 골랐어요! 보내기";
   };
   $("#pool").onclick = e => {
     const id = e.target.closest("[data-id]")?.dataset.id; if (!id) return;
     const er = $(".err"); er.textContent = "";
     if (picked.includes(id)) picked = picked.filter(x => x !== id);
     else if (picked.length < max) picked.push(id);
-    else er.textContent = `${max}개까지만 고를 수 있어요. 하나를 빼고 골라 주세요.`;
+    else er.textContent = `${max}개만 고를 수 있어요. 하나를 빼고 골라 주세요.`;
     paint();
   };
   go.onclick = () => send(go, { ["picks/" + me]: { list: picked, at: Date.now() } }, () => repick = false);
