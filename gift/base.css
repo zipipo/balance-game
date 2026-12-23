@@ -1,0 +1,17 @@
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/jua@5/400.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/gowun-dodum@5/400.css");
+:root{--red:#d62f3c;--deep:#a81d2b;--green:#0f7a4f;--leaf:#17985f;--snow:#fffaf2;--gold:#ffc94a;--ink:#3b1418;--pink:#ffe1de}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{font-family:"Gowun Dodum",sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+h1,h2,h3,b,strong,button,.j{font-family:"Jua",sans-serif;font-weight:400}
+button{border:0;cursor:pointer;color:inherit}
+:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 전구: 부모에 붙는 m0~m3 클래스가 반짝이는 패턴, fast 는 두구두구 때 */
+.bulb{animation:tw0 1.6s infinite ease-in-out;animation-delay:calc(var(--i)*-.8s)}
+.m1 .bulb{animation-name:tw1;animation-duration:2.4s;animation-delay:calc(var(--i)*.15s - 9s)}
+.m2 .bulb{animation-duration:2.6s;animation-delay:0s}
+.m3 .bulb{animation-duration:calc(1.3s + var(--r)*1.4s);animation-delay:calc(var(--r)*-7s)}
+.fast .bulb{animation-name:tw1;animation-duration:.8s;animation-delay:calc(var(--i)*.1s - 9s)}
+@keyframes tw0{0%,100%{opacity:1}50%{opacity:.28}}
+@keyframes tw1{0%,45%,100%{opacity:.28}15%,28%{opacity:1}}

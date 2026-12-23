@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>선물 교환 진행 화면</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--u:min(1vh,.5625vw)}
+html,body{height:100%;overflow:hidden}
+body{background:var(--red);color:var(--snow);font-size:calc(var(--u)*2.6);position:relative}
+#hill{position:absolute;left:0;bottom:0;width:100%;height:21vh}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#s{position:absolute;inset:0 0 9vh;z-index:2;padding:calc(var(--u)*9.5) calc(var(--u)*6) 0}
+#lt{position:absolute;top:0;left:0;width:100%;height:14vh;overflow:visible;z-index:2;pointer-events:none}
+.beam{position:absolute;top:-10vh;left:50%;width:46vw;height:130vh;margin-left:-23vw;transform-origin:50% 0;clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);background:linear-gradient(#fff3c060,#fff3c000 82%);opacity:0;transition:opacity .6s;animation:sw 5s infinite alternate ease-in-out}
+.beam+.beam{animation-direction:alternate-reverse;animation-duration:6.2s}
+.stage .beam{opacity:1}.fast .beam{animation-duration:1.5s}
+@keyframes sw{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
+#ctl{position:absolute;left:0;right:0;bottom:0;height:9vh;z-index:3;display:flex;align-items:center;gap:calc(var(--u)*1.4);padding:0 calc(var(--u)*4);color:var(--ink)}
+#ctl button,#ctl select{font:calc(var(--u)*2.3) "Jua";padding:calc(var(--u)*1.1) calc(var(--u)*2);border-radius:calc(var(--u)*1.6);background:var(--pink);color:var(--ink);border:0}
+#ctl #next{background:var(--green);color:#fff;font-size:calc(var(--u)*3);padding:calc(var(--u)*1.2) calc(var(--u)*3.6);margin-left:auto}
+#ctl #next:disabled{background:#c9d4cd;color:#4f5c55}
+#info{font-family:"Jua"}
+h1{font-size:calc(var(--u)*9);line-height:1.08}
+/* 입장 */
+.lobby{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);height:100%;gap:calc(var(--u)*3)}
+.lobby .l{align-self:center;padding-bottom:calc(var(--u)*6)}
+.qr{display:flex;gap:calc(var(--u)*3);align-items:center;margin-top:calc(var(--u)*4)}
+.qr>div{background:#fff;padding:calc(var(--u)*1.8);border-radius:calc(var(--u)*2.4);width:calc(var(--u)*36);flex:none}
+.qr svg{display:block;width:100%;height:auto}
+.qr ol{list-style:none;padding:0;font:calc(var(--u)*3.5)/1.3 "Jua"}
+.qr li+li{margin-top:calc(var(--u)*2.2)}
+.tree{height:100%;min-height:0;width:100%;overflow:visible}
+.orn{cursor:pointer;transform-box:fill-box;transform-origin:50% 0}
+.orn.new{animation:drop .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes drop{from{transform:translateY(-160px) rotate(25deg);opacity:0}}
+.star{animation:tw 1.6s infinite alternate ease-in-out;transform-box:fill-box;transform-origin:center}
+@keyframes tw{to{transform:scale(1.12) rotate(6deg)}}
+/* 특징 벽 */
+.wall{display:flex;flex-direction:column;height:100%}
+.wall h1{font-size:calc(var(--u)*6)}
+.tags{flex:1;display:grid;gap:calc(var(--u)*1.7) calc(var(--u)*2);margin:calc(var(--u)*2.4) 0 calc(var(--u)*1.6);min-height:0;grid-auto-rows:minmax(0,1fr)}
+.t{background:var(--snow);color:var(--ink);border-radius:calc(var(--u)*1.6);display:grid;place-items:center;text-align:center;position:relative;font-family:"Jua";line-height:1.12;padding:calc(var(--u)*1.2) calc(var(--u)*1.4) calc(var(--u)*.6);animation:pop .5s backwards}
+.t::before{content:"";position:absolute;top:calc(var(--u)*.7);left:50%;width:calc(var(--u)*1.1);height:calc(var(--u)*1.1);margin-left:calc(var(--u)*-.55);border-radius:50%;background:var(--red)}
+.t:nth-child(3n+1){transform:rotate(-1.4deg)}.t:nth-child(3n){transform:rotate(1.2deg)}
+.t:nth-child(4n+2){background:#d9f2e2}.t:nth-child(5n+3){background:var(--pink)}
+.t i{position:absolute;right:calc(var(--u)*-.8);top:calc(var(--u)*-1);background:var(--gold);color:var(--ink);font-style:normal;font-size:calc(var(--u)*2);border-radius:99px;padding:calc(var(--u)*.5) calc(var(--u)*1.1)}
+@keyframes pop{from{opacity:0;scale:.6}}
+.who{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1);color:var(--ink);justify-content:center}
+.who span{font:calc(var(--u)*2.4) "Jua";background:#ffffffd9;border-radius:99px;padding:calc(var(--u)*.6) calc(var(--u)*1.7)}
+.who span.ok{background:var(--green);color:#fff}
+/* 발표 */
+.rv{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:calc(var(--u)*7)}
+.rv .cl{display:flex;gap:calc(var(--u)*2.4);justify-content:center;margin-top:calc(var(--u)*3)}
+.rv .cl .t{font-size:calc(var(--u)*3.6);min-width:calc(var(--u)*30);max-width:calc(var(--u)*46);padding:calc(var(--u)*3.4) calc(var(--u)*3) calc(var(--u)*2.4);background:var(--snow)}
+.rv .cl .t.hit{background:var(--gold)}
+.rv .cl .t.hit::after{content:"좋아한 특징!";position:absolute;bottom:calc(var(--u)*-2.2);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--green);color:#fff;font-size:calc(var(--u)*2.1);border-radius:99px;padding:calc(var(--u)*.5) calc(var(--u)*1.6)}
+.gift{height:calc(var(--u)*30)}
+.gift.shake{animation:shk .16s infinite alternate linear}
+@keyframes shk{from{transform:rotate(-4deg)}to{transform:rotate(4deg) scale(1.05)}}
+.spin{font:calc(var(--u)*13)/1.15 "Jua";color:var(--gold);min-height:1.15em}
+.pair{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*4);font:calc(var(--u)*17)/1 "Jua";white-space:nowrap}
+.pair span{animation:pop .6s backwards}.pair span:last-child{color:var(--gold);animation-delay:.35s}
+.pair svg{width:calc(var(--u)*15);flex:none}
+.say{font:calc(var(--u)*5)/1.25 "Jua";margin-top:calc(var(--u)*3)}
+/* 끝 */
+.end{height:100%;display:flex;flex-direction:column}
+.end h1{font-size:calc(var(--u)*7)}
+.rows{flex:1;display:grid;gap:calc(var(--u)*1.4) calc(var(--u)*2.4);margin:calc(var(--u)*3) 0 calc(var(--u)*7);min-height:0;grid-auto-rows:minmax(0,calc(var(--u)*13))}
+.rows button{background:var(--snow);color:var(--ink);border-radius:calc(var(--u)*2);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.6);font-size:calc(var(--u)*4);white-space:nowrap;position:relative}
+.rows button b:last-of-type{color:var(--red)}
+.rows button.sel{background:var(--gold)}
+.rows small{font:calc(var(--u)*2) "Jua";background:var(--gold);border-radius:99px;padding:calc(var(--u)*.4) calc(var(--u)*1.2);position:absolute;top:calc(var(--u)*-1);right:calc(var(--u)*1)}
+dialog{margin:auto;border:0;border-radius:24px;padding:28px;font-size:20px;color:var(--ink);background:var(--snow);max-width:460px}
+dialog::backdrop{background:#3b1418a0}
+dialog div{display:flex;gap:10px;margin-top:20px;justify-content:flex-end}
+dialog button{font-size:19px;padding:12px 20px;border-radius:14px;background:var(--pink)}
+dialog button.y{background:var(--red);color:#fff}
+</style></head><body>
+<div class="beam"></div><div class="beam"></div>
+<svg id="hill" viewBox="0 0 1600 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 200V90Q300 0 700 70T1600 50V200z" fill="#ffd9d4"/><path d="M0 200V130Q420 50 860 118T1600 100V200z" fill="#fffaf2"/></svg>
+<canvas id="snow" aria-hidden="true"></canvas>
+<svg id="lt" aria-hidden="true"></svg>
+<div id="s"></div>
+<div id="ctl"><span id="info"></span><select id="n" aria-label="고를 개수"></select><button id="back">입력으로 돌아가기</button><button id="snd">소리 켜짐</button><button id="reset">새 게임</button><button id="next"></button></div>
+<dialog id="dlg"><p></p><div><button class="x">취소</button><button class="y">확인</button></div></dialog>
+<script src="qrcode.js"></script>
+<script type="module">
+import { watch, online, update, esc, list, DEMO } from "./store.js";
+import { top, swag, defs } from "./lights.js";
+import { match, shuffle } from "./match.js";
+const $ = q => document.querySelector(q), S = $("#s"), next = $("#next");
+const enc = o => btoa(encodeURIComponent(JSON.stringify(o))), dec = s => JSON.parse(decodeURIComponent(atob(s)));
+const join = new URL("./", location.href); if (DEMO) join.search = location.search; else { const r = new URLSearchParams(location.search).get("room"); if (r) join.search = "?room=" + r; }
+let d = null, st = null, P = [], key = "", seen = new Set(), rolling = false, sel = null, ok = false, busy = false;
+$("#n").innerHTML = [3, 4, 5, 6, 7].map(n => `<option value="${n}"${n === 5 ? " selected" : ""}>특징 ${n}개씩 고르기</option>`).join("");
+const fresh = () => ({ state: { phase: "join", gid: Date.now().toString(36), n: +$("#n").value }, players: null, picks: null });
+
+online(v => { ok = v; if (d) bar(); else S.innerHTML = v ? "" : `<h1>연결 중…</h1>`; });
+watch(x => {
+  d = x; if (!d.state) return write(fresh());
+  st = d.state; P = list(d.players); if (st.n) $("#n").value = st.n; render();
+});
+async function write(o) { if (busy) return; busy = true; try { await update(o); } catch { ask("저장이 안 됐어요. 노트북 인터넷 연결을 확인하고 다시 눌러 주세요."); } busy = false; if (d) bar(); }
+function ask(t, fn) { const g = $("#dlg"); g.querySelector("p").textContent = t; g.querySelector(".x").hidden = !fn; g.querySelector(".x").onclick = () => g.close(); g.querySelector(".y").onclick = () => { g.close(); fn?.(); }; if (!g.open) g.showModal(); }
+
+top($("#lt"), 300, () => Math.min(innerHeight, innerWidth * .5625) / 720);
+const fast = v => document.documentElement.classList.toggle("fast", v);
+
+/* 소리 */
+let ac, on = true;
+const ctx = () => { ac ??= new AudioContext(); ac.resume(); return ac; };
+function tone(f, t, len, v = .16, type = "triangle") { const a = ctx(), o = a.createOscillator(), g = a.createGain(), at = a.currentTime + t; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(.001, at + len); o.connect(g).connect(a.destination); o.start(at); o.stop(at + len); }
+function drum(sec) {
+  if (!on) return; const a = ctx(), buf = a.createBuffer(1, a.sampleRate * .07, a.sampleRate), b = buf.getChannelData(0);
+  for (let i = 0; i < b.length; i++) b[i] = (Math.random() * 2 - 1) * (1 - i / b.length) ** 3;
+  for (let t = 0; t < sec; t += .055) { const s = a.createBufferSource(), g = a.createGain(); s.buffer = buf; g.gain.value = .08 + .3 * t / sec; s.connect(g).connect(a.destination); s.start(a.currentTime + t); }
+}
+const tada = () => on && [[523, 0], [659, .1], [784, .2], [1047, .32], [1319, .32], [1568, .32]].forEach(([f, t]) => { tone(f, t, t > .3 ? 1.6 : .35); tone(f * 2, t, .5, .05, "sine"); });
+$("#snd").onclick = e => { on = !on; e.target.textContent = on ? "소리 켜짐" : "소리 꺼짐"; };
+
+/* 눈과 색종이 */
+const cv = $("#snow"), cx = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+let W, H, conf = []; const fit = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; }; fit(); addEventListener("resize", fit);
+const fl = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 3.5, s: .0004 + Math.random() * .0009, p: Math.random() * 6 }));
+function frame(t) {
+  cx.clearRect(0, 0, W, H); cx.fillStyle = "#fffaf2cc";
+  for (const f of fl) { f.y += f.s; if (f.y > 1.02) f.y = -.02; cx.beginPath(); cx.arc(f.x * W + Math.sin(t / 1500 + f.p) * 18, f.y * H, f.r, 0, 7); cx.fill(); }
+  conf = conf.filter(c => c.y < H + 20);
+  for (const c of conf) { c.x += c.vx; c.y += c.vy; c.vy += .16; c.vx *= .99; c.a += c.w; cx.save(); cx.translate(c.x, c.y); cx.rotate(c.a); cx.fillStyle = c.c; cx.fillRect(-6, -4, 12, 8); cx.restore(); }
+  if (!still) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+const party = () => { if (still) return; for (let i = 0; i < 150; i++) conf.push({ x: i % 2 ? 0 : W, y: H * .75, vx: (i % 2 ? 1 : -1) * (4 + Math.random() * W / 110), vy: -6 - Math.random() * H / 62, a: 0, w: Math.random() * .3 - .15, c: ["#ffc94a", "#17985f", "#fffaf2", "#ff9aa2"][i % 4 ^ (i >> 2) % 2] }); };
+
+/* 화면 */
+const name = id => d.players?.[id]?.name || "?";
+const GIFT = c => `<svg class="gift ${c}" viewBox="0 0 80 84" aria-hidden="true"><path d="M40 22C30 2 10 6 16 18c3 6 16 6 24 4 8 2 21 2 24-4 6-12-14-16-24 4z" fill="none" stroke="#ffc94a" stroke-width="6"/><rect x="6" y="24" width="68" height="18" rx="4" fill="#17985f"/><rect x="11" y="42" width="58" height="40" rx="4" fill="#0f7a4f"/><rect x="33" y="24" width="14" height="58" fill="#ffc94a"/></svg>`;
+const ARROW = `<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M6 30H104M82 8l24 22-24 22" fill="none" stroke="#fffaf2" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const plan = () => st.k ? dec(st.k) : [];
+const owners = () => Object.fromEntries((st.o ? dec(st.o) : []));
+
+function render() {
+  if (rolling) return;
+  document.body.classList.toggle("stage", st.phase === "reveal");
+  const pk = d.picks || {};
+  if (st.phase === "join") {
+    if (key !== "join" + st.gid) {
+      key = "join" + st.gid; seen = new Set();
+      const q = qrcode(0, "M"); q.addData(join.href); q.make();
+      S.innerHTML = `<div class="lobby"><div class="l"><h1>메리 크리스마스!<br>선물 교환식</h1><div class="qr"><div>${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div><ol><li>QR 찍고 들어와서</li><li>내 선물의 특징을<br>3가지 적어 주세요</li></ol></div></div><svg class="tree" viewBox="0 0 900 960"><rect x="405" y="850" width="90" height="100" rx="10" fill="#8a4a2b"/><path d="M450 330L850 860Q650 905 450 872Q250 905 50 860z" fill="#0f7a4f" stroke="#0f7a4f" stroke-width="26" stroke-linejoin="round"/><path d="M450 190L730 570Q590 606 450 580Q310 606 170 570z" fill="#17985f" stroke="#17985f" stroke-width="26" stroke-linejoin="round"/><path d="M450 90L640 330Q545 356 450 338Q355 356 260 330z" fill="#2bb377" stroke="#2bb377" stroke-width="26" stroke-linejoin="round"/><path class="star" d="M450 8l21 44 48 6-35 33 9 48-43-23-43 23 9-48-35-33 48-6z" fill="#ffc94a"/>${defs}${swag(330, 268, 575, 268, 34, 6, 0, 1.25)}${swag(262, 440, 640, 440, 48, 8, 3, 1.25)}${swag(215, 640, 690, 640, 52, 10, 1, 1.25)}${swag(120, 785, 785, 785, 52, 13, 4, 1.25)}<g id="orns"></g></svg></div>`;
+    }
+    const spots = [[0, 480], [-80, 742], [130, 612], [-62, 372], [225, 742], [-130, 612], [62, 372], [-225, 742], [80, 742], [0, 612], [0, 262], [-112, 492], [112, 492], [0, 822], [-152, 822], [152, 822], [-300, 822], [300, 822]].map(([x, y]) => [450 + x, y]);
+    const col = ["#fffaf2", "#ffc94a", "#ffb3b0", "#d62f3c"];
+    $("#orns").innerHTML = P.slice(0, 18).map((p, i) => {
+      const [x, y] = spots[i], c = col[i % 4], fs = Math.min(29, 82 / Math.max(2.6, [...p.name].length));
+      return `<g transform="translate(${x} ${y})"><g class="orn${seen.has(p.id) ? "" : " new"}" data-id="${esc(p.id)}"><rect x="-8" y="-52" width="16" height="12" rx="3" fill="#ffc94a"/><circle r="44" fill="${c}"/><text text-anchor="middle" y="${fs * .35}" font-family="Jua" font-size="${fs}" fill="${i % 4 === 3 ? "#fff" : "#3b1418"}">${esc(p.name)}</text></g></g>`;
+    }).join("");
+    P.forEach(p => seen.add(p.id));
+  } else if (st.phase === "pick") {
+    const c = st.clues || [], cnt = {}; Object.values(pk).forEach(p => (p.list || []).forEach(i => cnt[i] = (cnt[i] || 0) + 1));
+    if (key !== "pick" + st.gid + c.length + c[0]?.id) {
+      key = "pick" + st.gid + c.length + c[0]?.id;
+      const cols = c.length <= 12 ? 4 : c.length <= 24 ? 5 : c.length <= 42 ? 6 : 7, rows = Math.ceil(c.length / cols);
+      S.innerHTML = `<div class="wall"><h1>폰에서 마음에 드는 특징을 골라 주세요</h1><div class="tags" style="grid-template-columns:repeat(${cols},minmax(0,1fr));font-size:calc(var(--u)*${rows > 5 ? 2.9 : rows > 4 ? 3.2 : 3.7})">${c.map((x, i) => `<div class="t" data-c="${esc(x.id)}" style="animation-delay:${i * .05}s">${esc(x.t)}</div>`).join("")}</div><div class="who"></div></div>`;
+    }
+    S.querySelectorAll("[data-c]").forEach(e => { const n = cnt[e.dataset.c]; let b = e.querySelector("i"); if (!n) return b?.remove(); if (!b) e.append(b = document.createElement("i")); b.textContent = "♥ " + n; });
+    S.querySelector(".who").innerHTML = P.map(p => `<span class="${pk[p.id] ? "ok" : ""}">${esc(p.name)}</span>`).join("");
+  } else if (st.phase === "reveal") {
+    const o = plan()[st.i], k = "rv" + st.gid + st.i + !!st.open;
+    if (k !== key) {
+      key = k;
+      const liked = new Set((pk[o.r]?.list || []).filter(c => owners()[c] === o.g).map(c => st.clues.find(x => x.id === c)?.t));
+      const cl = h => `<div class="cl">${shuffle(d.players[o.g].clues).map(c => `<div class="t${h && liked.has(c) ? " hit" : ""}">${esc(c)}</div>`).join("")}</div>`;
+      S.innerHTML = st.open
+        ? `<div class="rv"><div class="pair"><span>${esc(name(o.g))}</span>${ARROW}<span>${esc(name(o.r))}</span></div><p class="say">${esc(name(o.g))} 님이 ${esc(name(o.r))} 님에게 선물을 줍니다!${o.h ? "" : "<br>산타 찬스 당첨! 마지막에 원하는 선물과 바꿀 수 있어요"}</p>${cl(true)}</div>`
+        : `<div class="rv">${GIFT("")}<p class="spin" style="font-size:calc(var(--u)*7.5)">이 선물은 누구에게 갈까요?</p>${cl(false)}</div>`;
+    }
+  } else {
+    const out = st.out || [], k = "end" + st.gid + JSON.stringify(out) + sel;
+    if (k !== key) {
+      key = k; const cols = out.length <= 5 ? 1 : out.length <= 12 ? 2 : 3;
+      S.innerHTML = `<div class="end"><h1>모두 메리 크리스마스!</h1><div class="rows" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${out.map((o, i) => `<button data-i="${i}" class="${sel === i ? "sel" : ""}"><b>${esc(name(o.g))}</b><span>→</span><b>${esc(name(o.r))}</b>${o.h ? "" : "<small>산타 찬스</small>"}</button>`).join("")}</div></div>`;
+    }
+  }
+  bar();
+}
+function bar() {
+  const ph = st?.phase, np = P.filter(p => d.picks?.[p.id]).length;
+  $("#n").hidden = ph !== "join"; $("#back").hidden = ph !== "pick";
+  $("#info").textContent = !ok ? "인터넷 연결 중…" : ph === "join" ? `${P.length}명 입장` : ph === "pick" ? `${np} / ${P.length}명 완료` : ph === "reveal" ? `${st.i + 1} / ${plan().length}번째 선물` : "두 줄을 차례로 누르면 받는 사람이 바뀌어요";
+  next.hidden = ph === "end"; next.disabled = rolling || (ph === "join" && P.length < 3);
+  next.textContent = ph === "join" ? "특징 공개하기" : ph === "pick" ? "매칭하기" : st?.open ? (st.i + 1 >= plan().length ? "전체 결과 보기" : "다음 선물") : "두구두구 공개!";
+}
+S.onclick = e => {
+  const o = e.target.closest(".orn"); if (o) return ask(`${name(o.dataset.id)} 님을 참가자에서 뺄까요?`, () => write({ ["players/" + o.dataset.id]: null }));
+  const r = e.target.closest(".rows button"); if (!r) return;
+  const i = +r.dataset.i; if (sel === null) sel = i; else if (sel === i) sel = null; else {
+    const out = st.out.map(x => ({ ...x })), a = out[sel], b = out[i];
+    if (a.g === b.r || b.g === a.r) { sel = null; ask("이렇게 바꾸면 자기 선물을 자기가 받게 돼요. 다른 사람을 골라 주세요."); }
+    else { [a.r, b.r] = [b.r, a.r]; a.h = a.h || 1; b.h = b.h || 1; sel = null; tada(); party(); return write({ "state/out": out }); }
+  }
+  render();
+};
+$("#n").onchange = e => write({ "state/n": +e.target.value });
+$("#back").onclick = () => ask("특징 입력 단계로 돌아갈까요? 지금까지 고른 것은 지워져요.", () => write({ "state/phase": "join", "state/clues": null, "state/o": null, picks: null }));
+$("#reset").onclick = () => ask("새 게임을 시작할까요? 입력한 내용이 모두 지워져요.", () => { sel = null; write(fresh()); });
+next.onclick = () => {
+  if (rolling || busy) return; next.blur();
+  if (st.phase === "join") {
+    const c = shuffle(P.flatMap(p => p.clues.map(t => ({ t, o: p.id })))).map((x, i) => ({ ...x, id: "c" + i }));
+    write({ "state/phase": "pick", "state/clues": c.map(({ id, t }) => ({ id, t })), "state/o": enc(c.map(x => [x.id, x.o])), picks: null });
+  } else if (st.phase === "pick") {
+    const left = P.filter(p => !d.picks?.[p.id]).map(p => p.name);
+    const run = () => { const o = owners(); const pk = Object.fromEntries(P.map(p => [p.id, d.picks?.[p.id]?.list || []])); write({ "state/k": enc(match(P, st.clues.map(c => ({ ...c, o: o[c.id] })), pk)), "state/i": 0, "state/open": false, "state/out": null, "state/phase": "reveal" }); };
+    left.length ? ask(`아직 안 고른 사람: ${left.join(", ")}. 그냥 매칭할까요?`, run) : run();
+  } else if (st.phase === "reveal") {
+    const pl = plan();
+    if (st.open) return st.i + 1 >= pl.length ? (tada(), party(), write({ "state/phase": "end" })) : write({ "state/i": st.i + 1, "state/open": false });
+    rolling = true; fast(true); bar(); drum(2.8); S.querySelector(".gift")?.classList.add("shake");
+    const sp = S.querySelector(".spin"), pool = shuffle(pl.slice(st.i).map(x => name(x.r))); let n = 0; sp.style.fontSize = "";
+    const iv = setInterval(() => sp.textContent = pool[n++ % pool.length], 90);
+    setTimeout(async () => { clearInterval(iv); const i = st.i; await write({ "state/open": true, "state/out": pl.slice(0, i + 1) }); rolling = false; fast(false); if (st.open) { tada(); party(); } render(); }, 2800);
+  }
+};
+addEventListener("keydown", e => { if ((e.key === " " || e.key === "ArrowRight" || e.key === "PageDown") && !$("#dlg").open && !/SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); if (!next.disabled && !next.hidden) next.click(); } });
+</script></body></html>
