@@ -8,7 +8,7 @@ if (DEMO) {
   const K = "gift-demo-" + ROOM, ch = new BroadcastChannel(K), subs = [];
   const read = () => JSON.parse(localStorage.getItem(K) || "{}");
   const fire = () => subs.forEach(f => f(read()));
-  ch.onmessage = fire;
+  ch.onmessage = () => { fire(); setTimeout(fire, 500); };
   api = {
     watch(f) { subs.push(f); setTimeout(() => f(read())); },
     online(f) { f(true); },

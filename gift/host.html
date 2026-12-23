@@ -189,7 +189,7 @@ function render() {
     if (key !== "rank" + st.gid) {
       key = "rank" + st.gid;
       const n = {}; Object.values(pk).forEach(p => (p.list || []).forEach(i => n[i] = (n[i] || 0) + 1));
-      const a = shuffle(st.clues).map(c => ({ t: c.t, n: n[c.id] || 0 })).filter(c => c.n).sort((x, y) => y.n - x.n).slice(0, 10), max = a[0]?.n || 1;
+      const a = st.clues.map(c => ({ t: c.t, n: n[c.id] || 0 })).filter(c => c.n).sort((x, y) => y.n - x.n).slice(0, 10), max = a[0]?.n || 1;
       // 10위부터 1위 순서로 등장. 6개가 넘으면 두 줄로, 같은 수면 같은 순위
       S.innerHTML = `<div class="end"><h1>가장 많이 골라진 특징</h1><div class="rk${a.length > 5 ? " two" : ""}">${a.map((c, i) => `<div class="${c.n === max ? "top" : ""}" style="animation-delay:${.4 + (a.length - 1 - i) * .6}s"><b>${a.findIndex(x => x.n === c.n) + 1}위</b><p><em style="width:${c.n / max * 100}%"></em><span>${esc(c.t)}</span></p><i>♥ ${c.n}</i></div>`).join("") || "<h1>아직 고른 특징이 없어요</h1>"}</div></div>`;
       if (on && ac) a.forEach((c, i) => tone(392 + i * 65, .4 + i * .6, .45));
@@ -242,14 +242,14 @@ next.onclick = () => {
     write({ "state/phase": "pick", "state/n": PICK, "state/clues": c.map(({ id, t }) => ({ id, t })), "state/o": enc(c.map(x => [x.id, x.o])), picks: null });
   } else if (st.phase === "pick") {
     const left = P.filter(p => !d.picks?.[p.id]).map(p => p.name);
-    const run = () => { const o = owners(); const pk = Object.fromEntries(P.map(p => [p.id, d.picks?.[p.id]?.list || []])); const m = match(P, st.clues.map(c => ({ ...c, o: o[c.id] })), pk); write({ "state/k": enc(m), "state/h": Object.fromEntries(m.map(x => [x.r, x.h])), "state/i": 0, "state/open": false, "state/out": null, "state/phase": "rank" }); };
+    const run = () => { const o = owners(); const pk = Object.fromEntries(P.map(p => [p.id, d.picks?.[p.id]?.list || []])); const m = match(P, st.clues.map(c => ({ ...c, o: o[c.id] })), pk); write({ "state/k": enc(m), "state/h": Object.fromEntries(m.map(x => [x.r, x.h])), "state/i": 0, "state/roll": null, "state/open": false, "state/out": null, "state/phase": "rank" }); };
     left.length ? ask(`아직 안 고른 사람: ${left.join(", ")}. 그냥 매칭할까요?`, run) : run();
   } else if (st.phase === "rank") write({ "state/phase": "blind" });
   else if (st.phase === "blind") write({ "state/phase": "reveal" });
   else if (st.phase === "reveal") {
     const pl = plan();
     if (st.open) return st.i + 1 >= pl.length ? (tada(), party(), write({ "state/phase": "end" })) : write({ "state/i": st.i + 1, "state/open": false });
-    rolling = true; fast(true); bar(); drum(2.8); S.querySelector(".gift")?.classList.add("shake");
+    rolling = true; fast(true); bar(); update({ "state/roll": st.i }).catch(() => {}); drum(2.8); S.querySelector(".gift")?.classList.add("shake");
     const sp = S.querySelector(".spin"), pool = shuffle(pl.slice(st.i).map(x => name(x.r))); let n = 0; sp.style.fontSize = "";
     const iv = setInterval(() => sp.textContent = pool[n++ % pool.length], 90);
     setTimeout(async () => { clearInterval(iv); const i = st.i; await write({ "state/open": true, "state/out": pl.slice(0, i + 1) }); rolling = false; fast(false); if (st.open) { tada(); party(); } render(); }, 2800);

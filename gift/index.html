@@ -36,6 +36,20 @@ input:focus{outline:0;border-color:var(--green)}
 .wait{text-align:center;padding-top:20px}
 .wait svg{width:150px;animation:sh .5s infinite alternate ease-in-out}
 @keyframes sh{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.now{background:var(--red);color:var(--snow);border-radius:24px;padding:20px 18px 22px;margin-bottom:14px;text-align:center}
+.now .tag{color:var(--ink);border-color:var(--snow)}.now .tag.hit{border-color:var(--gold)}
+.now .gift{width:110px;margin:10px auto 6px;display:block}.now .gift.shake{animation:sh .14s infinite alternate linear}
+.now .cnt{display:inline-block;background:var(--snow);color:var(--red);font-weight:700;border-radius:99px;padding:6px 16px;margin-top:6px}
+.now h2{font-size:28px;line-height:1.2;color:var(--gold)}
+.pair{font-family:"Bbangsim","GT Dotum";font-size:clamp(28px,10vw,42px);line-height:1.25;margin:8px 0;display:flex;flex-wrap:wrap;gap:0 12px;justify-content:center}.pair b{font-weight:400}.pair b:last-child{color:var(--gold)}
+.sec{font-size:24px;margin:24px 0 10px}
+.ppl{display:flex;flex-wrap:wrap;gap:7px}.ppl span{font-weight:700;font-size:16px;background:var(--pink);border-radius:99px;padding:6px 13px}.ppl .ok{background:var(--green);color:#fff}
+.rk{display:grid;grid-template-columns:44px minmax(0,1fr) 48px;align-items:center;gap:8px;margin-top:8px;animation:pop .5s backwards}
+.rk b:last-child{text-align:right;color:var(--red)}.rk span{font:21px/1.25 "Gowoon","GT Dotum";background:#fff;border:2.5px solid #f0c9c5;border-radius:14px;padding:9px 13px}.rk.top span{background:var(--gold);border-color:var(--gold)}
+.bl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.bl div{background:#fff;border:2.5px solid #f0c9c5;border-radius:16px;text-align:center;padding:12px 4px;font-size:15px;font-weight:700;line-height:1.35;animation:pop .5s backwards}
+.bl .top{background:var(--gold);border-color:var(--gold)}.bl big{display:block;font-size:22px}.bl i{display:block;font-style:normal;color:var(--red);min-height:1.35em}
+.res{display:flex;justify-content:center;gap:12px;background:#fff;border:2.5px solid #f0c9c5;border-radius:14px;padding:11px;margin-top:8px;font-size:20px;font-weight:700}.res b:last-child{color:var(--green)}.res.me{background:var(--gold);border-color:var(--gold)}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}
 #off{position:fixed;top:0;left:0;right:0;background:var(--ink);color:#fff;text-align:center;padding:7px;font-size:15px;z-index:9}
 </style></head><body>
 <div id="off" hidden>연결 중이에요…</div>
@@ -53,7 +67,7 @@ const load = k => { try { return JSON.parse(localStorage.getItem(LS + k)); } cat
 const save = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch {} };
 top($(".lt"), 130, () => .62);
 let me = load("id"); if (!me) { me = "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); save("id", me); }
-let d = null, editing = false, repick = false, picked = [], key = "";
+let d = null, editing = false, repick = false, picked = [], key = "", last = "";
 const EX = ["먹을 수 있어요", "매일 쓸 수 있어요", "겨울에 딱이에요", "책상 위에 두면 귀여워요", "폭신폭신해요", "좋은 향이 나요", "손바닥만 해요", "따뜻해져요", "혼자보다 둘이 좋아요", "커피랑 어울려요", "실험할 때 생각나요", "퇴근길에 생각나요", "집에 가고 싶어져요", "잠이 잘 와요", "반짝거려요", "말랑말랑해요", "생각보다 무거워요", "아주 가벼워요", "빨간색이 들어가요", "초록색이 들어가요", "가방에 쏙 들어가요", "충전이 필요해요", "물이 필요해요", "흔들면 소리가 나요", "사진 찍기 좋아요", "요즘 유행이에요", "부모님도 좋아하실 거예요", "교수님도 탐내실 거예요", "스트레스가 풀려요", "건강해지는 느낌이에요", "열어 보면 웃겨요", "내 돈 주고는 잘 안 사요", "있으면 은근히 편해요", "고르다가 내 것도 샀어요", "한 번 쓰면 못 끊어요", "집에서 쓰기 좋아요"];
 const HINT = ["느낌이나 모양", "언제 쓰는지", "헷갈리는 힌트도 좋아요"];
 const same = s => String(s).replace(/[\s.!~]/g, "");
@@ -73,11 +87,13 @@ function render() {
   const st = d.state || { phase: "join" }, my = d.players?.[me], pk = d.picks?.[me]?.list, out = st.out || [];
   let v;
   if (st.phase === "join") v = my && !editing ? "joined" : "form";
-  else if (!my) v = "late";
-  else if (st.phase === "pick") v = pk && !repick ? "picked" : "pick";
+  else if (st.phase === "pick") v = !my ? "late" : pk && !repick ? "picked" : "pick";
   else v = "show";
-  const k = v + (st.gid || "") + (v === "show" ? JSON.stringify(out.filter(o => o.g === me || o.r === me)) + st.phase + (st.h?.[me] ?? "") : "") + (v === "joined" || v === "picked" ? JSON.stringify(my) : "") + (v === "pick" ? (st.clues || []).length : "");
-  if (k === key) return; key = k; scrollTo(0, 0);
+  // page 가 바뀔 때만 맨 위로, 나머지 현황 변화는 그 자리에서 고침
+  const page = v + (st.gid || "") + (v === "show" ? st.phase + st.i + !!st.open : v === "pick" ? (st.clues || []).length : "");
+  const k = page + (v === "show" ? out.length + "/" + (st.roll ?? "") : v === "form" || v === "pick" ? "" : JSON.stringify([d.players, Object.keys(d.picks || {}), pk]));
+  if (k === key) return; key = k;
+  if (page !== last) { last = page; scrollTo(0, 0); }
   if (v !== "pick" && v !== "picked") { repick = false; picked = []; }
   ({ form, joined, late, pick, picked: done, show })[v](st, my, pk, out);
 }
@@ -108,14 +124,17 @@ function form(st, my) {
     send($(".go"), { ["players/" + me]: { ...x, at: my?.at || Date.now() } }, () => editing = false);
   };
 }
+const people = pk => Object.entries(d.players || {}).sort((a, b) => (a[1].at || 0) - (b[1].at || 0)).map(([id, p]) => `<span class="${pk?.[id] ? "ok" : ""}">${esc(p.name)}</span>`).join("");
+const total = () => Object.keys(d.players || {}).length;
+const picking = () => `<h2 class="sec">${Object.keys(d.players || {}).filter(i => d.picks?.[i]).length} / ${total()}명 다 골랐어요</h2><div class="ppl">${people(d.picks)}</div>`;
 function joined(st, my) {
   sub.textContent = my.name + " 님, 메리 크리스마스!";
-  m.innerHTML = `<h2 class="lead">트리에 걸렸어요!<br>화면에서 내 이름을 찾아보세요</h2>${my.clues.map(c => `<div class="tag">${esc(c)}</div>`).join("")}<button class="ghost">고치기</button>`;
+  m.innerHTML = `<h2 class="lead">트리에 걸렸어요!<br>다 모이면 시작해요</h2>${my.clues.map(c => `<div class="tag">${esc(c)}</div>`).join("")}<button class="ghost">고치기</button><h2 class="sec">지금 ${total()}명 입장</h2><div class="ppl">${people()}</div>`;
   $(".ghost").onclick = () => { editing = true; render(); };
 }
 function late() {
   sub.textContent = "Merry Christmas!";
-  m.innerHTML = `<h2 class="lead">선물 특징 입력이 끝났어요</h2><p>지금 참가하려면 진행자에게 「입력으로 돌아가기」를 눌러 달라고 말해 주세요.</p>`;
+  m.innerHTML = `<h2 class="lead">선물 특징 입력이 끝났어요</h2><p>지금 참가하려면 진행자에게 「입력으로 돌아가기」를 눌러 달라고 말해 주세요.</p>${picking()}`;
 }
 function pick(st, my, pk) {
   if (pk && !picked.length) picked = pk.slice();
@@ -140,19 +159,40 @@ function pick(st, my, pk) {
 function done(st, my, pk) {
   sub.textContent = my.name + " 님의 선택";
   const t = Object.fromEntries((st.clues || []).map(c => [c.id, c.t]));
-  m.innerHTML = `<h2 class="lead">산타에게 보냈어요!<br>다른 사람을 기다리는 중이에요</h2>${pk.map(i => `<div class="tag">${esc(t[i])}</div>`).join("")}<button class="ghost">다시 고르기</button>`;
+  m.innerHTML = `<h2 class="lead">산타에게 보냈어요!<br>다른 사람을 기다리는 중이에요</h2>${picking()}<h2 class="sec">내가 고른 특징</h2>${pk.map(i => `<div class="tag">${esc(t[i])}</div>`).join("")}<button class="ghost">다시 고르기</button>`;
   $(".ghost").onclick = () => { picked = pk.slice(); repick = true; render(); };
 }
+const dec = x => JSON.parse(decodeURIComponent(atob(x)));
 function show(st, my, pk, out) {
-  const get = out.find(o => o.r === me), give = out.find(o => o.g === me), P = d.players;
-  const t = Object.fromEntries((st.clues || []).map(c => [c.id, c.t])), liked = (pk || []).map(i => t[i]);
-  sub.textContent = my.name + " 님의 결과";
-  let h = "";
-  if (get) h += `<div class="card"><p>내가 받을 선물</p><p class="big">${esc(P[get.g]?.name)} 님의 선물</p>${(P[get.g]?.clues || []).map(c => `<div class="tag${liked.includes(c) ? " hit" : ""}">${esc(c)}</div>`).join("")}${get.h ? "" : `<p class="j" style="font-size:21px;margin-top:14px">산타가 골라 준 깜짝 선물이에요!</p>`}</div>`;
-  if (give) h += `<div class="card g"><p>내 선물을 받을 사람</p><p class="big">${esc(P[give.r]?.name)} 님</p><p>직접 전해 주세요!</p></div>`;
-  const hit = st.phase === "rank" ? undefined : st.h?.[me];
-  if (!get && hit !== undefined) h += `<div class="card"><p>나에게 올 선물은</p><p class="big">${hit ? `취향 ${hit}개 일치!` : "산타의 깜짝 선물!"}</p><p>누구 선물인지는 곧 공개돼요</p></div>`;
-  if (!get || !give) h += `<div class="wait">${box}<h2 class="lead" style="margin-top:14px">두구두구두구…<br>화면을 봐 주세요!</h2></div>`;
+  const get = out.find(o => o.r === me), give = out.find(o => o.g === me), P = d.players || {}, nm = id => esc(P[id]?.name || "?");
+  const t = Object.fromEntries((st.clues || []).map(c => [c.id, c.t])), likes = id => (d.picks?.[id]?.list || []).map(i => t[i]);
+  const tags = (g, hit) => (P[g]?.clues || []).map(c => `<div class="tag${hit?.includes(c) ? " hit" : ""}">${esc(c)}</div>`).join("");
+  let h = "", mine = "";
+  if (get) mine += `<div class="card"><p>내가 받을 선물</p><p class="big">${nm(get.g)} 님의 선물</p>${tags(get.g, likes(me))}${get.h ? "" : `<p class="j" style="font-size:21px;margin-top:14px">산타가 골라 준 깜짝 선물이에요!</p>`}</div>`;
+  if (give) mine += `<div class="card g"><p>내 선물을 받을 사람</p><p class="big">${nm(give.r)} 님</p><p>직접 전해 주세요!</p></div>`;
+  const hit = st.h?.[me];
+  if (my && !get && hit !== undefined) mine += `<div class="card"><p>나에게 올 선물은</p><p class="big">${hit ? `취향 ${hit}개 일치!` : "산타의 깜짝 선물!"}</p><p>누구 선물인지는 곧 공개돼요</p></div>`;
+  const rows = o => o.map(x => `<div class="res${x.g === me || x.r === me ? " me" : ""}"><b>${nm(x.g)}</b><span>→</span><b>${nm(x.r)}</b></div>`).join("");
+  if (st.phase === "rank") {
+    sub.textContent = "인기 특징 TOP 10";
+    const n = {}; Object.values(d.picks || {}).forEach(p => (p.list || []).forEach(i => n[i] = (n[i] || 0) + 1));
+    const a = (st.clues || []).map(c => ({ t: c.t, n: n[c.id] || 0 })).filter(c => c.n).sort((x, y) => y.n - x.n).slice(0, 10);
+    h = `<h2 class="lead">가장 많이 골라진 특징</h2>${a.map((c, i) => `<div class="rk${c.n === a[0].n ? " top" : ""}" style="animation-delay:${.4 + (a.length - 1 - i) * .6}s"><b>${a.findIndex(x => x.n === c.n) + 1}위</b><span>${esc(c.t)}</span><b>♥ ${c.n}</b></div>`).join("")}`;
+  } else if (st.phase === "blind") {
+    sub.textContent = "누구인지는 아직 비밀!";
+    const a = Object.values(st.h || {}).sort((x, y) => y - x);
+    h = `${mine}<h2 class="lead">취향이 얼마나 맞았을까요?</h2><div class="bl">${a.map((n, i) => `<div class="${n && n === a[0] ? "top" : ""}" style="animation-delay:${.4 + i * .35}s"><big>? → ?</big><i>${"♥".repeat(n)}</i>${n ? `${n}개 일치` : "깜짝 선물"}</div>`).join("")}</div>`;
+  } else if (st.phase === "reveal") {
+    const all = dec(st.k), o = all[st.i], before = out.slice(0, st.i);
+    sub.textContent = `${st.i + 1} / ${all.length}번째 선물`;
+    h = st.open
+      ? `<div class="now"><p class="pair"><b>${nm(o.g)}</b><span>→</span><b>${nm(o.r)}</b></p><p>${nm(o.g)} 님이 ${nm(o.r)} 님에게 선물을 줍니다!</p>${tags(o.g, likes(o.r))}</div>`
+      : `<div class="now">${box.replace("<svg", `<svg class="gift${st.roll === st.i ? " shake" : ""}"`).replace("#d62f3c", "#17985f").replace("#a81d2b", "#0f7a4f")}<h2>${st.roll === st.i ? "두구두구두구…" : "이 선물은 누구에게 갈까요?"}</h2><p class="cnt">${o.h ? `받는 사람과 취향 ${o.h}개 일치` : "산타의 깜짝 선물"}</p>${tags(o.g)}</div>`;
+    h += mine + (before.length ? `<h2 class="sec">지금까지 공개된 선물</h2>${rows(before.slice().reverse())}` : "");
+  } else {
+    sub.textContent = "모두 메리 크리스마스!";
+    h = `${mine}<h2 class="sec">전체 결과</h2>${rows(out)}`;
+  }
   m.innerHTML = h;
 }
 </script></body></html>
