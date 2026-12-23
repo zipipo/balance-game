@@ -19,7 +19,7 @@ input:focus{outline:0;border-color:var(--green)}
 .go{width:100%;font-size:22px;padding:16px;border-radius:18px;background:var(--green);color:#fff}
 .go:disabled{background:#cfd8d2;color:#5d6a63}
 .ghost{width:100%;margin-top:12px;font-size:18px;padding:13px;border-radius:16px;background:var(--pink)}
-.ex{background:#dff3e6;border-radius:20px;padding:14px 14px 6px;margin-bottom:18px}.ex b{font-size:18px}#ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#ex button{font-size:16px;padding:0 13px;min-height:44px;border-radius:14px;background:#fff}#more{background:none;font-size:16px;min-height:44px;text-decoration:underline;color:var(--green)}
+.ex{background:#dff3e6;border-radius:20px;padding:14px 14px 6px;margin-bottom:18px}.ex b{font-size:18px}#ex{display:flex;gap:8px;margin:10px -14px 8px;padding:0 14px;overflow-x:auto;scrollbar-width:none}#ex button{flex:none;font-size:16px;padding:0 13px;min-height:44px;border-radius:14px;background:#fff}
 .err{color:var(--deep);min-height:26px;margin:4px 0 6px}
 .lead{font-size:26px;line-height:1.25;margin-bottom:8px}
 .tag{background:#fff;border:2.5px solid #f0c9c5;border-radius:16px;padding:12px 15px;margin-top:10px;font-family:"Jua";font-size:19px}
@@ -85,13 +85,12 @@ function form(st, my) {
   sub.textContent = "내 선물의 특징을 적어 주세요";
   const f = my ? { name: my.name, clues: my.clues } : load("draft") || { name: "", clues: [] };
   m.innerHTML = `<form><label><b>이름</b><input id="n" maxlength="8" autocomplete="off" required value="${esc(f.name)}"></label>
-  <div class="ex"><b>예시를 누르면 아래에 들어가요</b><div id="ex"></div><button type="button" id="more">다른 예시 보기</button></div>
+  <div class="ex"><b>예시를 누르면 들어가요. 옆으로 넘겨 보세요</b><div id="ex"></div></div>
   ${[0, 1, 2].map(i => `<label><b>선물 특징 ${i + 1}</b><input id="c${i}" maxlength="20" autocomplete="off" required placeholder="${HINT[i]}" value="${esc(f.clues?.[i])}"></label>`).join("")}
   <p class="err" role="alert"></p><button class="go">트리에 걸기</button></form>`;
   const val = () => ({ name: $("#n").value.trim(), clues: [0, 1, 2].map(i => $("#c" + i).value.trim()) });
-  let at = 0; const mix = EX.map(t => [Math.random(), t]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  const chips = () => { const no = taken(), v = val().clues.map(same), p = mix.filter(t => !no.has(same(t)) && !v.includes(same(t))); $("#ex").innerHTML = Array.from({ length: Math.min(6, p.length) }, (_, i) => `<button type="button">${p[(at + i) % p.length]}</button>`).join(""); };
-  $("#more").onclick = () => { at += 6; chips(); };
+  const mix = EX.map(t => [Math.random(), t]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const chips = () => { const no = taken(), v = val().clues.map(same), p = mix.filter(t => !no.has(same(t)) && !v.includes(same(t))); $("#ex").innerHTML = p.map(t => `<button type="button">${t}</button>`).join(""); };
   $("#ex").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     const f = [0, 1, 2].map(i => $("#c" + i)).find(x => !x.value.trim());
