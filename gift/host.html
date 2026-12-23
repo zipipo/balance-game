@@ -79,6 +79,9 @@ h1{font-size:calc(var(--u)*9);line-height:1.08}
 .rk p{position:relative;height:100%;background:#ffffff30;border-radius:calc(var(--u)*2);overflow:hidden;display:flex;align-items:center}
 .rk em{position:absolute;inset:0 auto 0 0;background:var(--snow);border-radius:calc(var(--u)*2)}.rk .top em{background:var(--gold)}
 .rk span{position:relative;color:var(--ink);font:calc(var(--u)*5)/1.2 "Gowoon","GT Dotum";background:var(--snow);border-radius:calc(var(--u)*1.6);margin-left:calc(var(--u)*1.4);padding:calc(var(--u)*.8) calc(var(--u)*2)}.rk .top span{background:none}
+.rk.two{grid-auto-flow:column;grid-template-rows:repeat(5,minmax(0,calc(var(--u)*12)));grid-template-columns:repeat(2,minmax(0,1fr));column-gap:calc(var(--u)*5)}
+.two em{width:100%!important}
+.two div{grid-template-columns:calc(var(--u)*10) minmax(0,1fr) calc(var(--u)*9)}.two b,.two i{font-size:calc(var(--u)*3.8)}.two span{font-size:calc(var(--u)*4);line-height:1.1;padding-inline:calc(var(--u)*1.2)}
 .cnt{display:inline-block;font-weight:700;font-size:calc(var(--u)*3.2);background:var(--snow);color:var(--red);border-radius:99px;padding:calc(var(--u)*1) calc(var(--u)*2.8);margin-top:calc(var(--u)*1.6)}
 dialog{margin:auto;border:0;border-radius:24px;padding:28px;font-size:20px;color:var(--ink);background:var(--snow);max-width:460px}
 dialog::backdrop{background:#3b1418a0}
@@ -186,11 +189,11 @@ function render() {
     if (key !== "rank" + st.gid) {
       key = "rank" + st.gid;
       const n = {}; Object.values(pk).forEach(p => (p.list || []).forEach(i => n[i] = (n[i] || 0) + 1));
-      const a = shuffle(st.clues).map(c => ({ t: c.t, n: n[c.id] || 0 })).filter(c => c.n).sort((x, y) => y.n - x.n).slice(0, 5), max = a[0]?.n || 1;
-      // 5위부터 1위 순서로 등장, 같은 수면 같은 순위
-      S.innerHTML = `<div class="end"><h1>가장 많이 골라진 특징</h1><div class="rk">${a.map((c, i) => `<div class="${c.n === max ? "top" : ""}" style="animation-delay:${.4 + (a.length - 1 - i) * .8}s"><b>${a.findIndex(x => x.n === c.n) + 1}위</b><p><em style="width:${c.n / max * 100}%"></em><span>${esc(c.t)}</span></p><i>♥ ${c.n}</i></div>`).join("") || "<h1>아직 고른 특징이 없어요</h1>"}</div></div>`;
-      if (on && ac) a.forEach((c, i) => tone(392 + i * 110, .4 + i * .8, .5));
-      setTimeout(() => { if (st.phase === "rank") { tada(); party(); } }, 500 + (a.length - 1) * 800);
+      const a = shuffle(st.clues).map(c => ({ t: c.t, n: n[c.id] || 0 })).filter(c => c.n).sort((x, y) => y.n - x.n).slice(0, 10), max = a[0]?.n || 1;
+      // 10위부터 1위 순서로 등장. 6개가 넘으면 두 줄로, 같은 수면 같은 순위
+      S.innerHTML = `<div class="end"><h1>가장 많이 골라진 특징</h1><div class="rk${a.length > 5 ? " two" : ""}">${a.map((c, i) => `<div class="${c.n === max ? "top" : ""}" style="animation-delay:${.4 + (a.length - 1 - i) * .6}s"><b>${a.findIndex(x => x.n === c.n) + 1}위</b><p><em style="width:${c.n / max * 100}%"></em><span>${esc(c.t)}</span></p><i>♥ ${c.n}</i></div>`).join("") || "<h1>아직 고른 특징이 없어요</h1>"}</div></div>`;
+      if (on && ac) a.forEach((c, i) => tone(392 + i * 65, .4 + i * .6, .45));
+      setTimeout(() => { if (st.phase === "rank") { tada(); party(); } }, 500 + (a.length - 1) * 600);
     }
   } else if (st.phase === "blind") {
     if (key !== "blind" + st.gid) {
@@ -223,7 +226,7 @@ function render() {
 function bar() {
   const ph = st?.phase, np = P.filter(p => d.picks?.[p.id]).length;
   $("#back").hidden = ph !== "pick";
-  $("#info").textContent = !ok ? "인터넷 연결 중…" : ph === "join" ? `${P.length}명 입장` : ph === "pick" ? `${np} / ${P.length}명 완료` : ph === "rank" ? "인기 특징 TOP 5" : ph === "blind" ? "누구인지는 아직 비밀!" : ph === "reveal" ? `${st.i + 1} / ${plan().length}번째 선물` : "모두 매칭 완료!";
+  $("#info").textContent = !ok ? "인터넷 연결 중…" : ph === "join" ? `${P.length}명 입장` : ph === "pick" ? `${np} / ${P.length}명 완료` : ph === "rank" ? "인기 특징 TOP 10" : ph === "blind" ? "누구인지는 아직 비밀!" : ph === "reveal" ? `${st.i + 1} / ${plan().length}번째 선물` : "모두 매칭 완료!";
   next.hidden = ph === "end"; next.disabled = rolling || (ph === "join" && P.length < 2);
   next.textContent = ph === "join" ? (P.length < 2 ? "2명부터 시작할 수 있어요" : "특징 공개하기") : ph === "pick" ? "매칭하기" : ph === "rank" ? "매칭 결과 보기" : ph === "blind" ? "한 명씩 공개하기" : st?.open ? (st.i + 1 >= plan().length ? "전체 결과 보기" : "다음 선물") : "두구두구 공개!";
 }
