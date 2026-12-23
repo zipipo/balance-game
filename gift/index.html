@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>크리스마스 선물 교환</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="base.css?v=2">
 <style>
 html{background:var(--snow)}
 body{min-height:100dvh;max-width:520px;margin:auto;font-size:17px;line-height:1.5;padding-bottom:40px}
@@ -14,23 +14,23 @@ header svg.lt{position:absolute;top:0;left:0;width:100%;height:44px;overflow:vis
 main{padding:18px 20px}
 label{display:block;margin-bottom:16px}
 label b{display:block;font-size:19px;margin-bottom:6px}
-input{width:100%;font:18px "Gowun Dodum",sans-serif;color:var(--ink);padding:13px 15px;border:2.5px solid #f0c9c5;border-radius:16px;background:#fff}
+input{width:100%;font:18px "GT Dotum",sans-serif;color:var(--ink);padding:13px 15px;border:2.5px solid #f0c9c5;border-radius:16px;background:#fff}
 input:focus{outline:0;border-color:var(--green)}
 .go{width:100%;font-size:22px;padding:16px;border-radius:18px;background:var(--green);color:#fff}
 .go:disabled{background:#cfd8d2;color:#5d6a63}
 .ghost{width:100%;margin-top:12px;font-size:18px;padding:13px;border-radius:16px;background:var(--pink)}
-.ex{background:#dff3e6;border-radius:20px;padding:14px 14px 6px;margin-bottom:18px}.ex b{font-size:18px}#ex{display:flex;gap:8px;margin:10px -14px 8px;padding:0 14px;overflow-x:auto;scrollbar-width:none}#ex button{flex:none;font-size:16px;padding:0 13px;min-height:44px;border-radius:14px;background:#fff}
+.ex{background:#dff3e6;border-radius:20px;padding:14px 14px 6px;margin-bottom:18px}.ex b{font-size:18px}#ex{display:flex;gap:8px;margin:10px -14px 8px;padding:0 14px;overflow-x:auto;scrollbar-width:none}#ex button{flex:none;font-family:"Gowoon","GT Dotum";font-size:19px;padding:0 13px;min-height:44px;border-radius:14px;background:#fff}
 .err{color:var(--deep);min-height:26px;margin:4px 0 6px}
 .lead{font-size:26px;line-height:1.25;margin-bottom:8px}
-.tag{background:#fff;border:2.5px solid #f0c9c5;border-radius:16px;padding:12px 15px;margin-top:10px;font-family:"Jua";font-size:19px}
+.tag{background:#fff;border:2.5px solid #f0c9c5;border-radius:16px;padding:12px 15px;margin-top:10px;font-family:"Gowoon","GT Dotum";font-size:22px;line-height:1.3}
 .tag.hit{background:var(--gold);border-color:var(--gold)}
 #pool{display:flex;flex-wrap:wrap;gap:9px;padding-bottom:96px}
-#pool button{font-size:18px;line-height:1.25;padding:12px 15px;min-height:46px;border-radius:16px;background:#fff;border:2.5px solid #f0c9c5;text-align:left}
+#pool button{font-family:"Gowoon","GT Dotum";font-size:21px;line-height:1.25;padding:12px 15px;min-height:46px;border-radius:16px;background:#fff;border:2.5px solid #f0c9c5;text-align:left}
 #pool button.on{background:var(--red);border-color:var(--red);color:#fff}
 #pool button.mine{opacity:.5;border-style:dashed}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--snow);padding:10px 20px calc(14px + env(safe-area-inset-bottom));border-top:2.5px solid #f0c9c5}
 .bar .go{display:block;max-width:480px;margin:auto}
-.big{font-family:"Jua";font-size:44px;line-height:1.1;color:var(--red)}
+.big{font-family:"Bbangsim","GT Dotum";font-size:44px;line-height:1.1;color:var(--red)}
 .card{background:var(--pink);border-radius:24px;padding:22px 20px;margin-bottom:14px}
 .card.g{background:#dff3e6}.card.g .big{color:var(--green)}
 .wait{text-align:center;padding-top:20px}
@@ -44,8 +44,8 @@ input:focus{outline:0;border-color:var(--green)}
 <svg class="edge" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26V14Q25-6 50 12T100 12T150 12T200 12T250 12T300 12T350 12T400 12V26z" fill="#fffaf2"/></svg></header>
 <main id="m"><p>불러오는 중…</p></main>
 <script type="module">
-import { watch, online, update, esc, ROOM } from "./store.js";
-import { top } from "./lights.js";
+import { watch, online, update, esc, ROOM } from "./store.js?v=2";
+import { top } from "./lights.js?v=2";
 const $ = s => document.querySelector(s), m = $("#m"), sub = $("#sub");
 const slot = new URLSearchParams(location.search).get("p") || "";
 const LS = `gift-${ROOM}-${slot}`;
@@ -76,7 +76,7 @@ function render() {
   else if (!my) v = "late";
   else if (st.phase === "pick") v = pk && !repick ? "picked" : "pick";
   else v = "show";
-  const k = v + (st.gid || "") + (v === "show" ? JSON.stringify(out.filter(o => o.g === me || o.r === me)) + st.phase : "") + (v === "joined" || v === "picked" ? JSON.stringify(my) : "") + (v === "pick" ? (st.clues || []).length : "");
+  const k = v + (st.gid || "") + (v === "show" ? JSON.stringify(out.filter(o => o.g === me || o.r === me)) + st.phase + (st.h?.[me] ?? "") : "") + (v === "joined" || v === "picked" ? JSON.stringify(my) : "") + (v === "pick" ? (st.clues || []).length : "");
   if (k === key) return; key = k; scrollTo(0, 0);
   if (v !== "pick" && v !== "picked") { repick = false; picked = []; }
   ({ form, joined, late, pick, picked: done, show })[v](st, my, pk, out);
@@ -85,7 +85,7 @@ function form(st, my) {
   sub.textContent = "내 선물의 특징을 적어 주세요";
   const f = my ? { name: my.name, clues: my.clues } : load("draft") || { name: "", clues: [] };
   m.innerHTML = `<form><label><b>이름</b><input id="n" maxlength="8" autocomplete="off" required value="${esc(f.name)}"></label>
-  <div class="ex"><b>예시를 누르면 들어가요. 옆으로 넘겨 보세요</b><div id="ex"></div></div>
+  <div class="ex"><b>예시를 누르면 바로 들어가요</b><div id="ex"></div></div>
   ${[0, 1, 2].map(i => `<label><b>선물 특징 ${i + 1}</b><input id="c${i}" maxlength="20" autocomplete="off" required placeholder="${HINT[i]}" value="${esc(f.clues?.[i])}"></label>`).join("")}
   <p class="err" role="alert"></p><button class="go">트리에 걸기</button></form>`;
   const val = () => ({ name: $("#n").value.trim(), clues: [0, 1, 2].map(i => $("#c" + i).value.trim()) });
@@ -150,6 +150,8 @@ function show(st, my, pk, out) {
   let h = "";
   if (get) h += `<div class="card"><p>내가 받을 선물</p><p class="big">${esc(P[get.g]?.name)} 님의 선물</p>${(P[get.g]?.clues || []).map(c => `<div class="tag${liked.includes(c) ? " hit" : ""}">${esc(c)}</div>`).join("")}${get.h ? "" : `<p class="j" style="font-size:21px;margin-top:14px">산타가 골라 준 깜짝 선물이에요!</p>`}</div>`;
   if (give) h += `<div class="card g"><p>내 선물을 받을 사람</p><p class="big">${esc(P[give.r]?.name)} 님</p><p>직접 전해 주세요!</p></div>`;
+  const hit = st.h?.[me];
+  if (!get && hit !== undefined) h += `<div class="card"><p>나에게 올 선물은</p><p class="big">${hit ? `취향 ${hit}개 일치!` : "산타의 깜짝 선물!"}</p><p>누구 선물인지는 곧 공개돼요</p></div>`;
   if (!get || !give) h += `<div class="wait">${box}<h2 class="lead" style="margin-top:14px">두구두구두구…<br>화면을 봐 주세요!</h2></div>`;
   m.innerHTML = h;
 }

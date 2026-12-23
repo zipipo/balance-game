@@ -1,9 +1,13 @@
-@import url("https://cdn.jsdelivr.net/npm/@fontsource/jua@5/400.css");
-@import url("https://cdn.jsdelivr.net/npm/@fontsource/gowun-dodum@5/400.css");
+/* 글씨체: 지난 밸런스게임과 같음. 제목·버튼 빵심, 특징 고운, 나머지 감탄로드 돋움 */
+@font-face{font-family:"Bbangsim";font-weight:400;src:url("https://cdn.jsdelivr.net/gh/Wheelman-v2/Corporation_Fonts@main/Griun/GriunXHangeul_Bbangsim.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Gowoon";font-weight:400;src:url("https://cdn.jsdelivr.net/gh/Wheelman-v2/Corporation_Fonts@main/Griun/GriunXHangeul_Gowoon.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"GT Dotum";font-weight:400;src:url("https://cdn.jsdelivr.net/gh/fonts-archive/GamtanRoadDotum/GamtanRoadDotum-Regular.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"GT Dotum";font-weight:700;src:url("https://cdn.jsdelivr.net/gh/fonts-archive/GamtanRoadDotum/GamtanRoadDotum-Bold.woff2") format("woff2");font-display:swap}
 :root{--red:#d62f3c;--deep:#a81d2b;--green:#0f7a4f;--leaf:#17985f;--snow:#fffaf2;--gold:#ffc94a;--ink:#3b1418;--pink:#ffe1de}
 *{box-sizing:border-box;margin:0;min-width:0}
-body{font-family:"Gowun Dodum",sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
-h1,h2,h3,b,strong,button,.j{font-family:"Jua",sans-serif;font-weight:400}
+body{font-family:"GT Dotum",sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+h1,h2,h3,button,.j{font-family:"Bbangsim","GT Dotum",sans-serif;font-weight:400}
+b,strong{font-weight:700}
 button{border:0;cursor:pointer;color:inherit}
 :focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
