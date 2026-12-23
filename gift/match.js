@@ -24,7 +24,6 @@ export function match(people, clues, picks) {
   }
   const out = [];
   for (let j = 1; j <= n; j++) out.push({ g: people[j - 1].id, r: people[p[j] - 1].id, h: hits[p[j] - 1][j - 1] });
-  // 발표 순서는 랜덤, 산타 찬스(맞은 특징 0개)는 맨 뒤
-  return shuffle(out).sort((a, b) => (a.h === 0) - (b.h === 0));
+  return shuffle(out); // 발표 순서는 랜덤
 }
 export function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }

@@ -65,10 +65,8 @@ h1{font-size:calc(var(--u)*9);line-height:1.08}
 .end{height:100%;display:flex;flex-direction:column}
 .end h1{font-size:calc(var(--u)*7)}
 .rows{flex:1;display:grid;gap:calc(var(--u)*1.4) calc(var(--u)*2.4);margin:calc(var(--u)*3) 0 calc(var(--u)*7);min-height:0;grid-auto-rows:minmax(0,calc(var(--u)*13))}
-.rows button{background:var(--snow);color:var(--ink);border-radius:calc(var(--u)*2);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.6);font-size:calc(var(--u)*4);white-space:nowrap;position:relative}
-.rows button b:last-of-type{color:var(--red)}
-.rows button.sel{background:var(--gold)}
-.rows small{font:calc(var(--u)*2) "Jua";background:var(--gold);border-radius:99px;padding:calc(var(--u)*.4) calc(var(--u)*1.2);position:absolute;top:calc(var(--u)*-1);right:calc(var(--u)*1)}
+.rows div{background:var(--snow);color:var(--ink);border-radius:calc(var(--u)*2);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.6);font-size:calc(var(--u)*4);white-space:nowrap;position:relative}
+.rows div b:last-of-type{color:var(--red)}
 dialog{margin:auto;border:0;border-radius:24px;padding:28px;font-size:20px;color:var(--ink);background:var(--snow);max-width:460px}
 dialog::backdrop{background:#3b1418a0}
 dialog div{display:flex;gap:10px;margin-top:20px;justify-content:flex-end}
@@ -90,7 +88,7 @@ import { match, shuffle } from "./match.js";
 const $ = q => document.querySelector(q), S = $("#s"), next = $("#next");
 const enc = o => btoa(encodeURIComponent(JSON.stringify(o))), dec = s => JSON.parse(decodeURIComponent(atob(s)));
 const join = new URL("./", location.href); if (DEMO) join.search = location.search; else { const r = new URLSearchParams(location.search).get("room"); if (r) join.search = "?room=" + r; }
-let d = null, st = null, P = [], key = "", seen = new Set(), rolling = false, sel = null, ok = false, busy = false;
+let d = null, st = null, P = [], key = "", seen = new Set(), rolling = false, ok = false, busy = false;
 $("#n").innerHTML = [3, 4, 5, 6, 7].map(n => `<option value="${n}"${n === 5 ? " selected" : ""}>특징 ${n}개씩 고르기</option>`).join("");
 const fresh = () => ({ state: { phase: "join", gid: Date.now().toString(36), n: +$("#n").value }, players: null, picks: null });
 
@@ -171,14 +169,14 @@ function render() {
       const liked = new Set((pk[o.r]?.list || []).filter(c => owners()[c] === o.g).map(c => st.clues.find(x => x.id === c)?.t));
       const cl = h => `<div class="cl">${shuffle(d.players[o.g].clues).map(c => `<div class="t${h && liked.has(c) ? " hit" : ""}">${esc(c)}</div>`).join("")}</div>`;
       S.innerHTML = st.open
-        ? `<div class="rv"><div class="pair"><span>${esc(name(o.g))}</span>${ARROW}<span>${esc(name(o.r))}</span></div><p class="say">${esc(name(o.g))} 님이 ${esc(name(o.r))} 님에게 선물을 줍니다!${o.h ? "" : "<br>산타 찬스 당첨! 마지막에 원하는 선물과 바꿀 수 있어요"}</p>${cl(true)}</div>`
+        ? `<div class="rv"><div class="pair"><span>${esc(name(o.g))}</span>${ARROW}<span>${esc(name(o.r))}</span></div><p class="say">${esc(name(o.g))} 님이 ${esc(name(o.r))} 님에게 선물을 줍니다!${o.h ? "" : "<br>산타가 골라 준 깜짝 선물이에요"}</p>${cl(true)}</div>`
         : `<div class="rv">${GIFT("")}<p class="spin" style="font-size:calc(var(--u)*7.5)">이 선물은 누구에게 갈까요?</p>${cl(false)}</div>`;
     }
   } else {
-    const out = st.out || [], k = "end" + st.gid + JSON.stringify(out) + sel;
+    const out = st.out || [], k = "end" + st.gid + JSON.stringify(out);
     if (k !== key) {
       key = k; const cols = out.length <= 5 ? 1 : out.length <= 12 ? 2 : 3;
-      S.innerHTML = `<div class="end"><h1>모두 메리 크리스마스!</h1><div class="rows" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${out.map((o, i) => `<button data-i="${i}" class="${sel === i ? "sel" : ""}"><b>${esc(name(o.g))}</b><span>→</span><b>${esc(name(o.r))}</b>${o.h ? "" : "<small>산타 찬스</small>"}</button>`).join("")}</div></div>`;
+      S.innerHTML = `<div class="end"><h1>모두 메리 크리스마스!</h1><div class="rows" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${out.map((o, i) => `<div><b>${esc(name(o.g))}</b><span>→</span><b>${esc(name(o.r))}</b></div>`).join("")}</div></div>`;
     }
   }
   bar();
@@ -186,23 +184,16 @@ function render() {
 function bar() {
   const ph = st?.phase, np = P.filter(p => d.picks?.[p.id]).length;
   $("#n").hidden = ph !== "join"; $("#back").hidden = ph !== "pick";
-  $("#info").textContent = !ok ? "인터넷 연결 중…" : ph === "join" ? `${P.length}명 입장` : ph === "pick" ? `${np} / ${P.length}명 완료` : ph === "reveal" ? `${st.i + 1} / ${plan().length}번째 선물` : "두 줄을 차례로 누르면 받는 사람이 바뀌어요";
+  $("#info").textContent = !ok ? "인터넷 연결 중…" : ph === "join" ? `${P.length}명 입장` : ph === "pick" ? `${np} / ${P.length}명 완료` : ph === "reveal" ? `${st.i + 1} / ${plan().length}번째 선물` : "모두 매칭 완료!";
   next.hidden = ph === "end"; next.disabled = rolling || (ph === "join" && P.length < 3);
   next.textContent = ph === "join" ? "특징 공개하기" : ph === "pick" ? "매칭하기" : st?.open ? (st.i + 1 >= plan().length ? "전체 결과 보기" : "다음 선물") : "두구두구 공개!";
 }
 S.onclick = e => {
   const o = e.target.closest(".orn"); if (o) return ask(`${name(o.dataset.id)} 님을 참가자에서 뺄까요?`, () => write({ ["players/" + o.dataset.id]: null }));
-  const r = e.target.closest(".rows button"); if (!r) return;
-  const i = +r.dataset.i; if (sel === null) sel = i; else if (sel === i) sel = null; else {
-    const out = st.out.map(x => ({ ...x })), a = out[sel], b = out[i];
-    if (a.g === b.r || b.g === a.r) { sel = null; ask("이렇게 바꾸면 자기 선물을 자기가 받게 돼요. 다른 사람을 골라 주세요."); }
-    else { [a.r, b.r] = [b.r, a.r]; a.h = a.h || 1; b.h = b.h || 1; sel = null; tada(); party(); return write({ "state/out": out }); }
-  }
-  render();
 };
 $("#n").onchange = e => write({ "state/n": +e.target.value });
 $("#back").onclick = () => ask("특징 입력 단계로 돌아갈까요? 지금까지 고른 것은 지워져요.", () => write({ "state/phase": "join", "state/clues": null, "state/o": null, picks: null }));
-$("#reset").onclick = () => ask("새 게임을 시작할까요? 입력한 내용이 모두 지워져요.", () => { sel = null; write(fresh()); });
+$("#reset").onclick = () => ask("새 게임을 시작할까요? 입력한 내용이 모두 지워져요.", () => { write(fresh()); });
 next.onclick = () => {
   if (rolling || busy) return; next.blur();
   if (st.phase === "join") {
