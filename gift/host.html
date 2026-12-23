@@ -208,8 +208,8 @@ function bar() {
   const ph = st?.phase, np = P.filter(p => d.picks?.[p.id]).length;
   $("#n").hidden = ph !== "join"; $("#back").hidden = ph !== "pick";
   $("#info").textContent = !ok ? "인터넷 연결 중…" : ph === "join" ? `${P.length}명 입장` : ph === "pick" ? `${np} / ${P.length}명 완료` : ph === "blind" ? "누구인지는 아직 비밀!" : ph === "reveal" ? `${st.i + 1} / ${plan().length}번째 선물` : "모두 매칭 완료!";
-  next.hidden = ph === "end"; next.disabled = rolling || (ph === "join" && P.length < 3);
-  next.textContent = ph === "join" ? "특징 공개하기" : ph === "pick" ? "매칭하기" : ph === "blind" ? "한 명씩 공개하기" : st?.open ? (st.i + 1 >= plan().length ? "전체 결과 보기" : "다음 선물") : "두구두구 공개!";
+  next.hidden = ph === "end"; next.disabled = rolling || (ph === "join" && P.length < 2);
+  next.textContent = ph === "join" ? (P.length < 2 ? "2명부터 시작할 수 있어요" : "특징 공개하기") : ph === "pick" ? "매칭하기" : ph === "blind" ? "한 명씩 공개하기" : st?.open ? (st.i + 1 >= plan().length ? "전체 결과 보기" : "다음 선물") : "두구두구 공개!";
 }
 S.onclick = e => {
   const o = e.target.closest(".orn"); if (o) return ask(`${name(o.dataset.id)} 님을 참가자에서 뺄까요?`, () => write({ ["players/" + o.dataset.id]: null }));
